@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSTBETTRS Scripts</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Inter',sans-serif;
+    }
+
+    body{
+      background:radial-gradient(circle at top,#1b0033,#000 55%);
+      color:white;
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px);
+      background-size:60px 60px;
+      opacity:0.08;
+      pointer-events:none;
+    }
+
+    .nav{
+      position:sticky;
+      top:0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 60px;
+      backdrop-filter:blur(12px);
+      background:rgba(0,0,0,0.35);
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo{
+      font-weight:700;
+      letter-spacing:2px;
+      background:linear-gradient(90deg,#c084fc,#60a5fa);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .nav button{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.15);
+      color:white;
+      padding:8px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      margin-left:10px;
+    }
+
+    .hero{
+      text-align:center;
+      padding:120px 20px 60px;
+    }
+
+    .hero h1{
+      font-size:64px;
+      font-weight:700;
+      letter-spacing:-1px;
+      background:linear-gradient(90deg,#c084fc,#60a5fa,#34d399);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      margin-top:18px;
+      color:#bbb;
+      font-size:18px;
+      max-width:600px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+
+    .btn{
+      padding:12px 20px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      margin-top:20px;
+      font-weight:500;
+      background:linear-gradient(90deg,#a855f7,#6366f1);
+      color:white;
+      transition:0.2s;
+    }
+
+    .btn:hover{ transform:translateY(-2px); }
+
+    .section{ padding:80px 20px; text-align:center; }
+
+    .card{
+      max-width:420px;
+      margin:20px auto;
+      padding:22px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      backdrop-filter:blur(10px);
+    }
+
+    input{
+      width:100%;
+      padding:12px;
+      margin:8px 0;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.1);
+      background:rgba(0,0,0,0.4);
+      color:white;
+      outline:none;
+    }
+
+    .key{
+      margin-top:10px;
+      padding:12px;
+      background:rgba(0,0,0,0.5);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:10px;
+      font-family:monospace;
+      cursor:pointer;
+    }
+
+    .admin-panel{
+      display:none;
+    }
+
+    footer{
+      text-align:center;
+      padding:40px;
+      color:#666;
+      border-top:1px solid rgba(255,255,255,0.08);
+      margin-top:60px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <div class="logo">JSTBETTRS SCRIPTS</div>
+    <div>
+      <button onclick="showLogin()">Login</button>
+      <button onclick="openAdminPrompt()">Admin</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Premium Script Hub</h1>
+    <p>Secure license-based access system for members only.</p>
+    <button class="btn" onclick="showLogin()">Get Access</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="login" class="section" style="display:none;">
+    <div class="card">
+      <h2>Login</h2>
+      <input id="user" placeholder="Username" />
+      <input id="pass" type="password" placeholder="Password" />
+      <input id="email" type="email" placeholder="Email" />
+      <button class="btn" onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dash" class="section" style="display:none;">
+    <div class="card">
+      <h2>User Dashboard</h2>
+      <p>Welcome back to JSTBETTRS Scripts</p>
+
+      <button class="btn" onclick="generateKey()">Generate License Key</button>
+      <div id="keyBox" class="key" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="admin" class="section admin-panel">
+    <div class="card">
+      <h2>Admin Panel</h2>
+      <p>Manage License Keys</p>
+
+      <input id="newKey" placeholder="Enter custom key or generate" />
+      <button class="btn" onclick="addKey()">Add Key</button>
+
+      <div id="keyList" style="margin-top:15px;"></div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 JSTBETTRS Scripts. All rights reserved.
+  </footer>
+
+  <script>
+    const ADMIN_KEY = "JSTB-ADMIN-2026";
+
+    let keys = JSON.parse(localStorage.getItem('keys') || '[]');
+
+    function showLogin(){
+      document.getElementById('dash').style.display='none';
+      document.getElementById('admin').style.display='none';
+      document.getElementById('login').style.display='block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function login(){
+      const u=document.getElementById('user').value;
+      const p=document.getElementById('pass').value;
+      const e=document.getElementById('email').value;
+
+      if(!u||!p||!e) return;
+
+      localStorage.setItem('loggedIn','true');
+
+      document.getElementById('login').style.display='none';
+      document.getElementById('dash').style.display='block';
+    }
+
+    function generateKey(){
+      const key = 'JSTB-' + Math.random().toString(36).substring(2,10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+      const box = document.getElementById('keyBox');
+      box.style.display='block';
+      box.innerText = key;
+
+      box.onclick = () => showLogin();
+
+      keys.push(key);
+      localStorage.setItem('keys', JSON.stringify(keys));
+    }
+
+    function openAdminPrompt(){
+      const input = prompt("Enter Admin Key:");
+
+      if(input === ADMIN_KEY){
+        document.getElementById('login').style.display='none';
+        document.getElementById('dash').style.display='none';
+        document.getElementById('admin').style.display='block';
+        renderKeys();
+      } else {
+        alert("Invalid Admin Key");
+      }
+    }
+
+    function addKey(){
+      const val = document.getElementById('newKey').value;
+      if(!val) return;
+
+      keys.push(val);
+      localStorage.setItem('keys', JSON.stringify(keys));
+      document.getElementById('newKey').value='';
+      renderKeys();
+    }
+
+    function renderKeys(){
+      const list = document.getElementById('keyList');
+      list.innerHTML = '';
+
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'key';
+        div.innerText = k;
+        list.appendChild(div);
+      });
+    }
+
+    window.onload = function(){
+      if(localStorage.getItem('loggedIn')==='true'){
+        document.getElementById('dash').style.display='block';
+      }
+    }
+  </script>
+
+</body>
+</html>
